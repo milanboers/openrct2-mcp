@@ -2,7 +2,7 @@
 
 Build rides and paths, manage park operations, and inspect guests, staff, finances, research and terrain in OpenRCT2 through an MCP client. The in-game bridge uses normal game actions and returns observed state. The caller decides what to build or change.
 
-![movie-1080p-final](https://github.com/user-attachments/assets/77bf232a-91c0-4205-a3c2-5c0bb3af9896)
+![MCP builds a coaster and its paths, lowers admission, hires staff, runs park advertising, and wins Six Flags Great Adventure](docs/media/openrct2-mcp-demo.webp)
 
 Works with Claude Code, Codex, pi, opencode and other stdio MCP clients. Live-verified with **OpenRCT2 0.5.7 / scripting API 124 / plugin 0.19.0**.
 
