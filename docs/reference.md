@@ -157,9 +157,9 @@ pi mcp add --local openrct2 -- uv --directory /path/to/openrct2-mcp run openrct2
 
 Start pi and trust the project if prompted. If pi is already running, use `/reload` and trust the project if prompted.
 
-#### opencode
+#### OpenCode
 
-In the same workspace folder, create an `opencode.json`:
+For V2, use the [README example](../README.md#3-connect-your-ai-client) with servers under `mcp.servers`. For V1, create an `opencode.json` in the workspace with the server directly under `mcp`:
 
 ```json
 {
@@ -178,14 +178,12 @@ Then start opencode from that folder (and restart it after saving the config).
 
 Other stdio MCP clients work the same way — point them at `uv --directory /path/to/openrct2-mcp run openrct2-mcp`.
 
-### 5. Install the skill
+### 5. Install the skill (optional)
 
-The skill (`skills/build-coaster/SKILL.md`) tells the agent how to build a valid coaster: the station sequence, which transition pieces to use, and to only ever pick a track type from the `valid_pieces` list. Copy it into your client's skill folder:
+The [coaster-building skill](../skills/build-coaster/SKILL.md) explains station sequences, track transitions, and how to use `valid_pieces`. You can ask the agent to read it directly from the checkout. For automatic discovery, copy it into your workspace:
 
-- **Claude Code:** `.claude/skills/build-coaster/SKILL.md` inside your workspace.
-- **Codex:** `.agents/skills/build-coaster/SKILL.md` inside your workspace (or `~/.agents/skills/build-coaster/` for all projects).
-- **pi:** `.pi/skills/build-coaster/SKILL.md` inside your workspace (or `~/.pi/agent/skills/build-coaster/` for all projects).
-- **opencode:** `.opencode/skills/build-coaster/SKILL.md` inside your workspace.
+- **Codex, pi, OpenCode:** `.agents/skills/build-coaster/SKILL.md`.
+- **Claude Code:** `.claude/skills/build-coaster/SKILL.md`.
 
 ## Session readiness
 
