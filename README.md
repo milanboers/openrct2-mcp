@@ -6,6 +6,111 @@ Build rides and paths, manage park operations, and inspect guests, staff, financ
 
 Works with Claude Code, Codex, pi, opencode and other stdio MCP clients. Live-verified with **OpenRCT2 0.5.7 / scripting API 124 / plugin 0.19.0**.
 
+## Setup
+
+Requires OpenRCT2, [uv](https://docs.astral.sh/uv/) and an MCP-capable client.
+
+### 1. Install the plugin and sandbox
+
+Copy `openrct2-mcp.js` into your OpenRCT2 user directory's `plugin/` folder:
+
+| OS | OpenRCT2 user directory |
+| --- | --- |
+| macOS | `~/Library/Application Support/OpenRCT2/` |
+| Windows | `Documents/OpenRCT2/` |
+| Linux | `~/.config/OpenRCT2/` |
+| Linux (Flatpak) | `~/.var/app/io.openrct2.OpenRCT2/config/OpenRCT2/` |
+
+Or use the installer:
+
+```sh
+uv run python scripts/install_plugin.py --user-dir "/path/to/OpenRCT2"
+```
+
+Add `--overwrite` to replace an existing copy. When upgrading from `ridecreation-api.js`, this also removes the old file so only one bridge loads. For manual installation, remove the old file yourself; do not leave both plugins installed. **Save your park and restart OpenRCT2 after updating the plugin**; a running game keeps its loaded code.
+
+Copy `scenarios/sandbox.park` into the user directory's `scenario/` folder. This provides a flat map with the Wooden Roller Coaster available. Load it in OpenRCT2 and unpause.
+
+### 2. Install the server
+
+From this checkout:
+
+```sh
+uv sync --locked
+```
+
+### 3. Connect your AI client
+
+Use a dedicated workspace so the game tools stay separate from your coding projects.
+
+**Claude Code:** create `.mcp.json` in that workspace:
+
+```json
+{
+  "mcpServers": {
+    "openrct2-mcp": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/openrct2-mcp", "run", "openrct2-mcp"],
+      "type": "stdio"
+    }
+  }
+}
+```
+
+**Codex:** create `.codex/config.toml` in the workspace:
+
+```toml
+[mcp_servers.openrct2-mcp]
+command = "uv"
+args = ["--directory", "/path/to/openrct2-mcp", "run", "openrct2-mcp"]
+```
+
+**pi:** configure it locally from the workspace:
+
+```sh
+pi mcp add --local openrct2 -- uv --directory /path/to/openrct2-mcp run openrct2-mcp
+```
+
+**opencode and other clients:** launch `uv --directory /path/to/openrct2-mcp run openrct2-mcp` as a local stdio server. See the [client configuration examples](docs/reference.md#4-connect-your-ai-client).
+
+Trust the project when prompted. Restart/reload the MCP client after server updates. Subagents need their own MCP tool permissions; parent access does not imply child access.
+
+### 4. Install the skill
+
+Copy `skills/build-coaster/SKILL.md` into your workspace's client-specific location:
+
+| Client | Skill path |
+| --- | --- |
+| Claude Code | `.claude/skills/build-coaster/SKILL.md` |
+| Codex | `.agents/skills/build-coaster/SKILL.md` |
+| pi | `.pi/skills/build-coaster/SKILL.md` |
+| opencode | `.opencode/skills/build-coaster/SKILL.md` |
+
+## Use it
+
+Ask the agent:
+
+> Use the build-coaster skill to build a wooden roller coaster, complete the circuit, add station buildings and test it. Inspect the ratings and train movement before calling it done.
+
+Start with `get_plugin_info` to verify the loaded plugin. A fresh, read-only server/park check is also available:
+
+```sh
+uv run --locked python scripts/check_ready.py --expected-park sandbox --require-unpaused
+```
+
+This checks server registration and park readiness, not another agent session's tool allowlist.
+
+## Safety and limits
+
+- The plugin listens on **127.0.0.1:8080 without authentication**. Keep it local; callers can demolish rides. Do not expose or forward the port.
+- Updated clients check plugin compatibility before mutations. Use the matching plugin and server; the plugin requires scripting API 124 or newer.
+- A compatible connection shape or successful placement query does not prove ride support, clearance or operation. A closed circuit alone is not a working ride.
+- Mutations are not transactions. On failures, earlier pieces remain and the last action may have an unknown outcome. Inspect before retrying; the client never automatically resends mutations.
+- Coaster appending supports a validated cardinal subset and one connected layout. Explicit guarded removal also supports interior/disconnected pieces and flat footprints. Arbitrary track insertion, diagonal/inverted construction and multiple-station operation remain unsupported.
+- Paths support flat, elevated and sloped tiles without replacement or local scenery clearing. Flat rides, shops/facilities and mazes have dedicated construction workflows. Nearby paths and open status alone do not establish guest access; the existing guest-report completion flag remains wooden-coaster-specific.
+- Default tools target ordinary play. Editor ownership/entrance/spawn setup, map resizing, raw guest-behaviour masks and debug speeds are excluded. Native validation alone does not establish normal UI availability; ride creation additionally enforces known research/object compatibility.
+- Saving does not load a park or reset it. Preserve existing work and avoid concurrent edits to the same ride.
+
 ## How it works
 
 1. **In-game plugin** (`openrct2-mcp.js`) runs inside OpenRCT2, accepts local TCP requests and performs construction and park-management actions.
@@ -15,6 +120,21 @@ Works with Claude Code, Codex, pi, opencode and other stdio MCP clients. Live-ve
 Handwritten construction workflows live in [`coaster_tools.py`](src/openrct2_mcp/coaster_tools.py), with snapshot formatting in [`coaster_state.py`](src/openrct2_mcp/coaster_state.py). [`mcp_server.py`](src/openrct2_mcp/mcp_server.py) composes the tool groups, enables strict input validation and closes the TCP client when the server lifespan ends.
 
 A reviewed [action registry](src/openrct2_mcp/actions.json) generates typed Python bindings and plugin dispatch for ordinary ride, park, staff, scenery and terrain actions and observations. Construction and guarded workflows remain custom. The [player-capability matrix](docs/player-capabilities.md) distinguishes usable workflows, live evidence and remaining gaps. The [API coverage audit](docs/api-coverage.md) lists every native action and SDK interface, its coverage and exclusions.
+
+## Development checks
+
+```sh
+uv sync --locked --extra dev
+uv run --locked pytest src/tests
+uv run --locked python scripts/check_install.py
+```
+
+Bindings regenerate automatically during package builds, editable installs (`uv run` after registry edits), and plugin installation. No separate generation command is needed.
+
+Node.js is required for the JavaScript contract tests. Stubbed tests do not replace live-game verification.
+
+- [Detailed setup, tool contracts, troubleshooting and live checks](docs/reference.md)
+- [Guest-operation smoke test](docs/reference.md#guest-operation-smoke-test): opt-in live checks for queue/exit routes, customer completion and a checkpoint in a fresh sandbox.
 
 ## Tools
 
@@ -164,126 +284,6 @@ A reviewed [action registry](src/openrct2_mcp/actions.json) generates typed Pyth
 - `toggle_game_pause` — Toggle pause once.
 - `undo_last_piece` — Alias for terminal-piece removal, not chronological undo.
 <!-- END GENERATED TOOL INVENTORY -->
-
-## Setup
-
-Requires OpenRCT2, [uv](https://docs.astral.sh/uv/) and an MCP-capable client.
-
-### 1. Install the plugin and sandbox
-
-Copy `openrct2-mcp.js` into your OpenRCT2 user directory's `plugin/` folder:
-
-| OS | OpenRCT2 user directory |
-| --- | --- |
-| macOS | `~/Library/Application Support/OpenRCT2/` |
-| Windows | `Documents/OpenRCT2/` |
-| Linux | `~/.config/OpenRCT2/` |
-| Linux (Flatpak) | `~/.var/app/io.openrct2.OpenRCT2/config/OpenRCT2/` |
-
-Or use the installer:
-
-```sh
-uv run python scripts/install_plugin.py --user-dir "/path/to/OpenRCT2"
-```
-
-Add `--overwrite` to replace an existing copy. When upgrading from `ridecreation-api.js`, this also removes the old file so only one bridge loads. For manual installation, remove the old file yourself; do not leave both plugins installed. **Save your park and restart OpenRCT2 after updating the plugin**; a running game keeps its loaded code.
-
-Copy `scenarios/sandbox.park` into the user directory's `scenario/` folder. This provides a flat map with the Wooden Roller Coaster available. Load it in OpenRCT2 and unpause.
-
-### 2. Install the server
-
-From this checkout:
-
-```sh
-uv sync --locked
-```
-
-### 3. Connect your AI client
-
-Use a dedicated workspace so the game tools stay separate from your coding projects.
-
-**Claude Code:** create `.mcp.json` in that workspace:
-
-```json
-{
-  "mcpServers": {
-    "openrct2-mcp": {
-      "command": "uv",
-      "args": ["--directory", "/path/to/openrct2-mcp", "run", "openrct2-mcp"],
-      "type": "stdio"
-    }
-  }
-}
-```
-
-**Codex:** create `.codex/config.toml` in the workspace:
-
-```toml
-[mcp_servers.openrct2-mcp]
-command = "uv"
-args = ["--directory", "/path/to/openrct2-mcp", "run", "openrct2-mcp"]
-```
-
-**pi:** configure it locally from the workspace:
-
-```sh
-pi mcp add --local openrct2 -- uv --directory /path/to/openrct2-mcp run openrct2-mcp
-```
-
-**opencode and other clients:** launch `uv --directory /path/to/openrct2-mcp run openrct2-mcp` as a local stdio server. See the [client configuration examples](docs/reference.md#4-connect-your-ai-client).
-
-Trust the project when prompted. Restart/reload the MCP client after server updates. Subagents need their own MCP tool permissions; parent access does not imply child access.
-
-### 4. Install the skill
-
-Copy `skills/build-coaster/SKILL.md` into your workspace's client-specific location:
-
-| Client | Skill path |
-| --- | --- |
-| Claude Code | `.claude/skills/build-coaster/SKILL.md` |
-| Codex | `.agents/skills/build-coaster/SKILL.md` |
-| pi | `.pi/skills/build-coaster/SKILL.md` |
-| opencode | `.opencode/skills/build-coaster/SKILL.md` |
-
-## Use it
-
-Ask the agent:
-
-> Use the build-coaster skill to build a wooden roller coaster, complete the circuit, add station buildings and test it. Inspect the ratings and train movement before calling it done.
-
-Start with `get_plugin_info` to verify the loaded plugin. A fresh, read-only server/park check is also available:
-
-```sh
-uv run --locked python scripts/check_ready.py --expected-park sandbox --require-unpaused
-```
-
-This checks server registration and park readiness, not another agent session's tool allowlist.
-
-## Safety and limits
-
-- The plugin listens on **127.0.0.1:8080 without authentication**. Keep it local; callers can demolish rides. Do not expose or forward the port.
-- Updated clients check plugin compatibility before mutations. Use the matching plugin and server; the plugin requires scripting API 124 or newer.
-- A compatible connection shape or successful placement query does not prove ride support, clearance or operation. A closed circuit alone is not a working ride.
-- Mutations are not transactions. On failures, earlier pieces remain and the last action may have an unknown outcome. Inspect before retrying; the client never automatically resends mutations.
-- Coaster appending supports a validated cardinal subset and one connected layout. Explicit guarded removal also supports interior/disconnected pieces and flat footprints. Arbitrary track insertion, diagonal/inverted construction and multiple-station operation remain unsupported.
-- Paths support flat, elevated and sloped tiles without replacement or local scenery clearing. Flat rides, shops/facilities and mazes have dedicated construction workflows. Nearby paths and open status alone do not establish guest access; the existing guest-report completion flag remains wooden-coaster-specific.
-- Default tools target ordinary play. Editor ownership/entrance/spawn setup, map resizing, raw guest-behaviour masks and debug speeds are excluded. Native validation alone does not establish normal UI availability; ride creation additionally enforces known research/object compatibility.
-- Saving does not load a park or reset it. Preserve existing work and avoid concurrent edits to the same ride.
-
-## Development checks
-
-```sh
-uv sync --locked --extra dev
-uv run --locked pytest src/tests
-uv run --locked python scripts/check_install.py
-```
-
-Bindings regenerate automatically during package builds, editable installs (`uv run` after registry edits), and plugin installation. No separate generation command is needed.
-
-Node.js is required for the JavaScript contract tests. Stubbed tests do not replace live-game verification.
-
-- [Detailed setup, tool contracts, troubleshooting and live checks](docs/reference.md)
-- [Guest-operation smoke test](docs/reference.md#guest-operation-smoke-test): opt-in live checks for queue/exit routes, customer completion and a checkpoint in a fresh sandbox.
 
 ## Attribution
 
