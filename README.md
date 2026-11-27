@@ -157,9 +157,9 @@ A reviewed [action registry](src/openrct2_mcp/actions.json) generates typed Pyth
 - `set_water_height` — Set water height 2-254 in units of 8 game coordinates.
 - `simulate_ride` — Request simulation status (not guest operation); ride-specific engine restrictions apply.
 - `smooth_land` — Apply native land editing to a selected range; engine checks local authority, ownership, clearance and supports.
-- `start_food_marketing_campaign` — Start a paid free-food/drink voucher campaign for a reviewed native food/drink item.
-- `start_marketing_campaign` — Start a park-wide paid marketing campaign (free entry, half-price entry or park advertising).
-- `start_ride_marketing_campaign` — Start a ride-specific paid marketing campaign.
+- `start_food_marketing_campaign` — Start a paid food or drink voucher campaign for 2-12 weeks.
+- `start_marketing_campaign` — Start a park-wide paid campaign for 2-12 weeks.
+- `start_ride_marketing_campaign` — Start a paid campaign for an open attraction for 2-12 weeks.
 - `start_ride_test` — Start the ride in test mode to calculate ratings.
 - `toggle_game_pause` — Toggle pause once.
 - `undo_last_piece` — Alias for terminal-piece removal, not chronological undo.

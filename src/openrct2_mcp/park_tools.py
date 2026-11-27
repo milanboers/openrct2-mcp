@@ -173,7 +173,8 @@ def register_park_tools(
     ) -> dict[str, Any]:
         """Observe customer-counter progress without opening, changing or unpausing the ride.
 
-        Includes timed samples and readiness. Completion-counter interpretation is validated
+        Includes timed samples and coaster test readiness. The readiness flag does not
+        judge flat rides, shops or facilities. Completion-counter interpretation is validated
         only for wooden coasters on OpenRCT2 0.5.7. Does not trace individual guests or
         certify public-network connectivity; lack of progress is not proof of an access failure.
         """

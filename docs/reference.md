@@ -19,7 +19,7 @@ Python integrations can use `create_server(api)` from `openrct2_mcp.mcp_server` 
 - `create_ride`: Create a new coaster and place the first station piece.
 - `place_track_segment`: Add a track segment. `valid_pieces` lists supported cardinal types whose connection shape matches; it does not guarantee ride support or clearance. Diagonal and inverted track are not supported by this filter. Placement responses include `endpoint_prediction_mismatches` if the predicted and actual endpoints differ.
 - `check_track_segment`: Ask the game whether a piece can be placed at the current endpoint without building it. The result is not a reservation or a guarantee of ride support or connectivity.
-- `get_map_area`: Inspect nearby terrain and map elements within a bounded radius.
+- `get_map_area`: Inspect nearby terrain and map elements within a bounded radius. Use `compact: true` to scan for objects and terrain exceptions without repeating the common flat, dry surface. Use the default full view to check exact terrain coverage before building.
 - `get_coaster_view`: Read-only spatial feedback. `view: "endpoint"` shows nearby terrain, water/slope indicators, paths, objects and tracks with endpoint/return headings. `view: "elevation"` plots sampled heights against track-piece boundary index, not physical distance.
 - `place_track_sequence`: Place several segments in order, returning one final state and image. Stops at the first failure; earlier segments remain placed, and the failed segment may also have been placed. Inspect the final state before retrying. Each segment accepts `track_type`, `has_chain_lift`, `brake_speed`, and `seat_rotation`.
 - `undo_last_piece`: Remove the terminal segment of a connected layout (not chronological undo). On a closed circuit with a begin station, removes the piece immediately before that station. Disconnected or ambiguous layouts are rejected.
@@ -202,6 +202,18 @@ uv run --locked python scripts/check_ready.py --expected-park sandbox --require-
 Add `--require-empty` before a fresh smoke test, or `--port` for another local plugin instance. Exit `0` means ready, `1` means unmet readiness checks, and `2` means collection/input failure. This checks server registration, compatibility and park state, **not another AI session's tool allowlist**. No agent/model calls or park changes are made.
 
 Updated Python clients check the matching plugin release and protocol before the first mutation on each connection, and recheck after disconnection. A failed handshake rejects the requested mutation before sending it. Reads remain available for diagnostics. This does not retrofit safety checks into old clients or secure raw local TCP callers.
+
+### Headless scenario testing
+
+To keep test saves and settings separate from your regular game, create a dedicated user-data directory, install the plugin there, and launch the scenario without a window:
+
+```sh
+openrct2 "/path/to/scenario.SC6" --headless --user-data-path="/path/to/test-profile"
+```
+
+For Flatpak, use `flatpak run io.openrct2.OpenRCT2` in place of `openrct2` and use paths the sandbox can read. Supply `--rct2-data-path` if the profile does not already know where the game assets are. A second plugin instance cannot use the same TCP port as the first.
+
+Wait for `get_scenario_details` to report the intended scenario before issuing mutations. Use `set_game_speed` with `speed: 4` to advance the simulation during waits. Use `get_calendar` to compare tick rates and `get_scenario_details` to verify the game's completion status. Check that the checkpoint file exists in the test profile before restarting or relying on it.
 
 ## Using it
 
@@ -454,7 +466,7 @@ Modern paths support flat, elevated and sloped construction. Inspect park-local 
 
 The game connects edges and assigns queue ownership. Placement returns neighboring path observations from before and after the action, including overlapping heights and ghosts. `remove_path_tile` requires the exact current path observation from `get_path_area`, and accepts one non-ghost path without an addition, including sloped/elevated paths. These checks are not reservations or transactions. Side effects can extend beyond the observed one-tile neighborhood, particularly queue reassignment. No automatic rollback is attempted.
 
-`open_ride` uses the normal ride-status action. It does not prove access. `get_ride_guest_report(ride_id, observe_seconds=10)` retains test-readiness observations and reports customer-counter changes. Completion interpretation is validated only for wooden coasters on OpenRCT2 0.5.7: the counter increments in `Guest::onExitRide`. This does not trace individual guests or certify a route to the public network. Already-boarded guests may complete during an observation, and no progress can reflect demand, dispatch or breakdowns rather than inaccessible paths.
+`open_ride` uses the normal ride-status action. It does not prove access. `get_ride_guest_report(ride_id, observe_seconds=10)` reports customer-counter changes alongside coaster test-readiness checks. `ready: false` is not a verdict on flat rides, shops or facilities: a working flat ride need not have a circuit or nonzero vehicle velocity. Completion interpretation is validated only for wooden coasters on OpenRCT2 0.5.7: the counter increments in `Guest::onExitRide`. This does not trace individual guests or certify a route to the public network. Already-boarded guests may complete during an observation, and no progress can reflect demand, dispatch or breakdowns rather than inaccessible paths.
 
 `save_park(label)` supports normal play and scenario-editor park data (not editor UI steps). It requests a checkpoint named `mcp-<label>-<fresh UUID>.park` in the game's save directory. Labels accept 1–48 ASCII letters, digits, underscores or hyphens, not paths or existing save filenames. UUID names and a session reuse guard avoid intentionally overwriting prior saves; the plugin cannot perform a filesystem-wide existence check. The save API returns void, so `file_written` remains `unknown` even after acknowledgement. Verify the file before relying on it. An unknown request retains its generated filename for inspection and is never automatically retried. Saving does not load a park or reset the game. An unbuilt ride record was absent after a live save/reload; do not rely on persistence of an empty record without independently verifying it.
 

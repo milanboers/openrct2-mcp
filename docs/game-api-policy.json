@@ -98,7 +98,7 @@
     "ridesetstatus": "Closed, test, open and simulation are covered. Operation still requires separate movement/ratings/customer observations.",
     "ridesetvehicle": "Train count, cars/train, loaded vehicle object and reversal. Engine may constrain effective trains; object swaps/reversal require closed ride and invalidate/reset state.",
     "ridesetappearance": "Track main/additional/support colours, vehicle body/trim/tertiary colours, colour-scheme mode and loaded station style. Index meaning is native and scheme-dependent.",
-    "parkmarketing": "Park campaigns, existing-ride campaigns and reviewed food/drink voucher items are separately typed. Does not prove target suitability, access, sales, redemption or arrivals.",
+    "parkmarketing": "Campaigns use the 2–12 week UI range and check money, marketing bans, admission pricing, open attractions and open sellers as applicable. The scripting API cannot read active campaigns or prevent replacing one of the same type. Does not prove guest access, redemption or arrivals.",
     "mapchangesize": "Unshifted resize only. Shrinking removes elements outside the new boundary. Nonzero coordinate shifts require additional live actor/ride relocation guards (native query checks dimensions, not shift effects).",
     "staffsetcostume": "Requires a currently loaded peep-animation object, avoiding an unchecked native object dereference. Native staff-type checks still apply.",
     "parksetparameter": "Open/closed state only. Other scenario success/state parameters are intentionally excluded.",

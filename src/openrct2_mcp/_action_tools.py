@@ -352,8 +352,8 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
             return mutation_failure(error, identity=None, identity_key=None)
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
-    def start_marketing_campaign(campaign: Literal['free_entry', 'half_price_entry', 'park_advertising'], weeks: Annotated[int, Field(strict=True, ge=1, le=255)]) -> dict[str, Any]:
-        'Start a park-wide paid marketing campaign (free entry, half-price entry or park advertising). Does not guarantee arrivals or purchases; native campaign cost/eligibility rules apply. No retries or rollback.'
+    def start_marketing_campaign(campaign: Literal['free_entry', 'half_price_entry', 'park_advertising'], weeks: Annotated[int, Field(strict=True, ge=2, le=12)]) -> dict[str, Any]:
+        'Start a park-wide paid campaign for 2-12 weeks. Requires a money-enabled park that allows marketing. Entry promotions require unlocked park admission pricing. Does not confirm an active campaign or guest arrivals. No retries or rollback.'
         try:
             payload = get_api().start_marketing_campaign(campaign, weeks)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -820,8 +820,8 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
             return {'success': False, 'error': str(error)}
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
-    def start_ride_marketing_campaign(ride_id: Annotated[int, Field(strict=True, ge=0, le=65534)], campaign: Literal['free_rides', 'ride_advertising'], weeks: Annotated[int, Field(strict=True, ge=1, le=255)]) -> dict[str, Any]:
-        'Start a ride-specific paid marketing campaign. Ride must currently exist; does not guarantee guests redeem vouchers or can reach the ride. No retries or rollback.'
+    def start_ride_marketing_campaign(ride_id: Annotated[int, Field(strict=True, ge=0, le=65534)], campaign: Literal['free_rides', 'ride_advertising'], weeks: Annotated[int, Field(strict=True, ge=2, le=12)]) -> dict[str, Any]:
+        'Start a paid campaign for an open attraction for 2-12 weeks. Requires a money-enabled park that allows marketing. Free-ride promotions require unlocked ride admission pricing. Does not confirm guest access or voucher redemption. No retries or rollback.'
         try:
             payload = get_api().start_ride_marketing_campaign(ride_id, campaign, weeks)
             return action_result(ride_id, payload, 'payload', identity_key='ride_id')
@@ -928,8 +928,8 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
             return {'success': False, 'error': str(error), 'entity_id': entity_id}
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
-    def start_food_marketing_campaign(item: Literal['drink', 'burger', 'chips', 'ice_cream', 'candyfloss', 'pizza', 'popcorn', 'hot_dog', 'tentacle', 'toffee_apple', 'doughnut', 'coffee', 'chicken', 'lemonade', 'pretzel', 'chocolate', 'iced_tea', 'funnel_cake', 'beef_noodles', 'fried_rice_noodles', 'wonton_soup', 'meatball_soup', 'fruit_juice', 'soybean_milk', 'sujeonggwa', 'sub_sandwich', 'cookie', 'roast_sausage'], weeks: Annotated[int, Field(strict=True, ge=1, le=255)]) -> dict[str, Any]:
-        'Start a paid free-food/drink voucher campaign for a reviewed native food/drink item. Does not guarantee a shop sells it, access, arrivals, redemption or purchases. Normal campaign cost/eligibility checks apply; no retries or rollback.'
+    def start_food_marketing_campaign(item: Literal['drink', 'burger', 'chips', 'ice_cream', 'candyfloss', 'pizza', 'popcorn', 'hot_dog', 'tentacle', 'toffee_apple', 'doughnut', 'coffee', 'chicken', 'lemonade', 'pretzel', 'chocolate', 'iced_tea', 'funnel_cake', 'beef_noodles', 'fried_rice_noodles', 'wonton_soup', 'meatball_soup', 'fruit_juice', 'soybean_milk', 'sujeonggwa', 'sub_sandwich', 'cookie', 'roast_sausage'], weeks: Annotated[int, Field(strict=True, ge=2, le=12)]) -> dict[str, Any]:
+        'Start a paid food or drink voucher campaign for 2-12 weeks. Requires a money-enabled park that allows marketing and an open seller of the selected item. Does not confirm guest access, arrivals or voucher redemption. No retries or rollback.'
         try:
             payload = get_api().start_food_marketing_campaign(item, weeks)
             return action_result(None, payload, 'payload', identity_key=None)

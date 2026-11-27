@@ -246,14 +246,19 @@ class CoasterTools:
 
     def get_map_area(
         self, x: TileCoordinate, y: TileCoordinate, radius: Annotated[int, Field(strict=True, ge=0, le=8)] = 4,
+        compact: StrictBool = False,
     ) -> dict[str, Any]:
         """Get terrain and map elements within 0–8 tiles of a map centre.
 
         Base and clearance Z are in track height units (8 game coordinates).
         Water height is the raw OpenRCT2 value. This is not a placement guarantee.
+        Compact mode summarizes the most common flat, dry surface and omits its
+        empty tiles. Other elements keep their coordinates and heights. Use the
+        default full response for exact terrain coverage before building.
         """
         try:
-            return self.api.get_map_area(x, y, radius)
+            area = self.api.get_map_area(x, y, radius)
+            return compact_map_area(area) if compact else area
         except APIError as e:
             return {"success": False, "error": str(e)}
 

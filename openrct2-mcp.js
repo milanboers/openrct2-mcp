@@ -1471,7 +1471,7 @@ function main() {
                     "action_field": "type",
                     "values": {
                         "free_entry": 0,
-                        "half_price_entry": 3,
+                        "half_price_entry": 2,
                         "park_advertising": 4
                     }
                 },
@@ -1480,8 +1480,8 @@ function main() {
                     "wire_name": "weeks",
                     "type": "integer",
                     "action_field": "duration",
-                    "minimum": 1,
-                    "maximum": 255
+                    "minimum": 2,
+                    "maximum": 12
                 }
             ],
             "constants": {
@@ -5132,8 +5132,8 @@ function main() {
                     "wire_name": "weeks",
                     "type": "integer",
                     "action_field": "duration",
-                    "minimum": 1,
-                    "maximum": 255
+                    "minimum": 2,
+                    "maximum": 12
                 }
             ],
             "response": "payload",
@@ -5871,12 +5871,12 @@ function main() {
                     "wire_name": "weeks",
                     "type": "integer",
                     "action_field": "duration",
-                    "minimum": 1,
-                    "maximum": 255
+                    "minimum": 2,
+                    "maximum": 12
                 }
             ],
             "constants": {
-                "type": 2
+                "type": 3
             },
             "response": "payload",
             "error_prefix": "Failed to start marketing campaign",
@@ -7577,6 +7577,33 @@ function main() {
         return projectRegisteredFields(spec.readback.fields, registeredTarget(spec, args), args);
     }
 
+    function validateMarketingCampaign(spec, campaign, item, target) {
+        // ParkMarketingAction checks the native range and ban, but not the UI's eligibility rules.
+        if (park.getFlag("noMoney")) throw new Error("Paid marketing requires a money-enabled park");
+        if (park.getFlag("forbidMarketingCampaigns")) throw new Error("Marketing is forbidden in this park");
+
+        var freeEntry = park.getFlag("freeParkEntry");
+        var unlockAll = park.getFlag("unlockAllPrices");
+        if ((campaign === "free_entry" || campaign === "half_price_entry") && freeEntry && !unlockAll) {
+            throw new Error("Entry promotions require unlocked park admission pricing");
+        }
+        if (campaign === "free_rides" && !freeEntry && !unlockAll) {
+            throw new Error("Free-ride promotions require unlocked ride admission pricing");
+        }
+        if (spec.name === "start_ride_marketing_campaign" &&
+            (target.status !== "open" || target.classification !== "ride")) {
+            throw new Error("Ride campaigns require an open attraction, not a shop or facility");
+        }
+        if (spec.name === "start_food_marketing_campaign") {
+            if (!map.rides.some(function (ride) {
+                var object = ride.status === "open" && ride.object;
+                return object && (object.shopItem === item || object.shopItemSecondary === item);
+            })) {
+                throw new Error("Food and drink promotions require an open seller of the selected item");
+            }
+        }
+    }
+
     function dispatchRegisteredAction(request, callback) {
         if (dispatchConstruction(request, callback)) return true;
         if (!Object.prototype.hasOwnProperty.call(registeredActions, request.endpoint)) return false;
@@ -7655,7 +7682,8 @@ function main() {
                     throw new Error("Music controls are not available for this ride type in ordinary play");
                 }
             }
-            if (spec.target && !spec.readback) registeredTarget(spec, expected);
+            var target = spec.target && !spec.readback ? registeredTarget(spec, expected) : null;
+            if (spec.action === "parkmarketing") validateMarketingCampaign(spec, requested.campaign, action.item, target);
             if (spec.readback) before = readActionState(spec, expected);
         } catch (error) {
             callback({ success: false, error: String(error) }); return true;

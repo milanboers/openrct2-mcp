@@ -1525,7 +1525,7 @@
           "action_field": "type",
           "values": {
             "free_entry": 0,
-            "half_price_entry": 3,
+            "half_price_entry": 2,
             "park_advertising": 4
           }
         },
@@ -1534,14 +1534,14 @@
           "wire_name": "weeks",
           "type": "integer",
           "action_field": "duration",
-          "minimum": 1,
-          "maximum": 255
+          "minimum": 2,
+          "maximum": 12
         }
       ],
       "constants": {
         "item": 0
       },
-      "description": "Start a park-wide paid marketing campaign (free entry, half-price entry or park advertising). Does not guarantee arrivals or purchases; native campaign cost/eligibility rules apply. No retries or rollback.",
+      "description": "Start a park-wide paid campaign for 2-12 weeks. Requires a money-enabled park that allows marketing. Entry promotions require unlocked park admission pricing. Does not confirm an active campaign or guest arrivals. No retries or rollback.",
       "error_prefix": "Failed to start marketing campaign",
       "response": "payload",
       "result_fields": [
@@ -5333,12 +5333,12 @@
           "wire_name": "weeks",
           "type": "integer",
           "action_field": "duration",
-          "minimum": 1,
-          "maximum": 255
+          "minimum": 2,
+          "maximum": 12
         }
       ],
       "constants": {},
-      "description": "Start a ride-specific paid marketing campaign. Ride must currently exist; does not guarantee guests redeem vouchers or can reach the ride. No retries or rollback.",
+      "description": "Start a paid campaign for an open attraction for 2-12 weeks. Requires a money-enabled park that allows marketing. Free-ride promotions require unlocked ride admission pricing. Does not confirm guest access or voucher redemption. No retries or rollback.",
       "error_prefix": "Failed to start marketing campaign",
       "response": "payload",
       "result_fields": [
@@ -6103,14 +6103,14 @@
           "wire_name": "weeks",
           "type": "integer",
           "action_field": "duration",
-          "minimum": 1,
-          "maximum": 255
+          "minimum": 2,
+          "maximum": 12
         }
       ],
       "constants": {
-        "type": 2
+        "type": 3
       },
-      "description": "Start a paid free-food/drink voucher campaign for a reviewed native food/drink item. Does not guarantee a shop sells it, access, arrivals, redemption or purchases. Normal campaign cost/eligibility checks apply; no retries or rollback.",
+      "description": "Start a paid food or drink voucher campaign for 2-12 weeks. Requires a money-enabled park that allows marketing and an open seller of the selected item. Does not confirm guest access, arrivals or voucher redemption. No retries or rollback.",
       "error_prefix": "Failed to start marketing campaign",
       "response": "payload",
       "result_fields": [

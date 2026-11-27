@@ -334,7 +334,7 @@ def test_reset_does_not_retry_an_unknown_outcome(server):
     reset.assert_called_once_with(7)
 
 
-def test_compact_endpoint_view_summarizes_terrain_without_losing_objects_or_changing_image(snapshot, server):
+def test_compact_map_area_and_endpoint_view_summarize_terrain_without_losing_objects(snapshot, server):
     from copy import deepcopy
     import json
 
@@ -366,8 +366,11 @@ def test_compact_endpoint_view_summarizes_terrain_without_losing_objects_or_chan
          patch.object(server.api, 'get_map_area', return_value=area):
         full, full_image = server.get_coaster_view(7, radius=8)
         compact, compact_image = server.get_coaster_view(7, radius=8, compact=True)
+        full_area = server.get_map_area(66, 66, radius=8)
+        compact_area = server.get_map_area(66, 66, radius=8, compact=True)
 
-    assert compact['map_area'] == {
+    assert full_area == original
+    assert compact_area == compact['map_area'] == {
         'x': 66, 'y': 66, 'radius': 8, 'compact': True,
         'terrain_summary': {'observed_tile_count': 289, 'omitted_surface': surface, 'omitted_surface_count': 282},
         'tiles': [

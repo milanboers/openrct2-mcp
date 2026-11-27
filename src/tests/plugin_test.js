@@ -1065,6 +1065,8 @@ function projectionFixture(fields, args) {
     return root;
 }
 let fullActionCount = 0;
+const readRegistryParkFlag = park.getFlag;
+const registryRides = map.rides;
 for (const op of fullRegistry.operations.filter(op => op.action)) {
     const wire = {}, requested = {}, expected = {...op.constants};
     for (const arg of op.arguments || []) {
@@ -1083,10 +1085,19 @@ for (const op of fullRegistry.operations.filter(op => op.action)) {
     if (op.target === "park") Object.assign(park, target);
     if (op.target === "research") Object.assign(park.research, target);
     if (op.target === "context") Object.assign(context, target);
+    if (op.action === "parkmarketing") {
+        park.getFlag = flag => flag === "unlockAllPrices";
+        Object.assign(target, {status: "open", classification: "ride"});
+        map.rides = [{status: "open", classification: "stall", object: {shopItem: expected.item}}];
+    }
     let seen;
     actionHandlers[op.action] = (args, cb) => { fullActionCount++; seen = args;
         cb({cost: 5, ride: 0, peep: 0, bannerIndex: 0}); };
     const result = request(op.endpoint, wire);
+    if (op.action === "parkmarketing") {
+        park.getFlag = readRegistryParkFlag;
+        map.rides = registryRides;
+    }
     assert(result.success && JSON.stringify(seen) === JSON.stringify(expected),
         "reviewed native action binding: " + op.name + (result.error ? " " + result.error : ""));
     if (op.result_fields && op.result_fields.some(field => field.property === "peep")) {
@@ -1308,6 +1319,59 @@ for (const endpoint of ["replaceGuestFlagsRaw", "resizeMap", "setEditorLandRight
     assert(!request(endpoint, {}).success, "non-player mutation is not registered: " + endpoint);
 }
 assert(!request("setGameSpeed", {speed: 5}).success, "debug speeds remain unavailable even in normal mode");
+
+const marketingCalls = [];
+const campaignFlags = new Set();
+park.getFlag = flag => campaignFlags.has(flag);
+const attraction = {id: 0, status: "open", classification: "ride"};
+const foodStall = {id: 1, status: "open", classification: "stall", object: {shopItem: 13, shopItemSecondary: 16}};
+map.rides = [attraction, foodStall];
+map.getRide = id => map.rides.find(ride => ride.id === id);
+actionHandlers.parkmarketing = (args, cb) => { marketingCalls.push(args); cb({cost: 1000}); };
+
+const parkCampaign = {campaign: "half_price_entry", weeks: 2};
+const foodCampaign = {item: "hot_dog", weeks: 2};
+const freeRideCampaign = {campaign: "free_rides", rideId: 0, weeks: 2};
+const rideAd = {campaign: "ride_advertising", rideId: 0, weeks: 12};
+
+for (const flag of ["noMoney", "forbidMarketingCampaigns"]) {
+    campaignFlags.add(flag);
+    assert(!request("startMarketingCampaign", parkCampaign).success, "marketing rejects park rule: " + flag);
+    campaignFlags.delete(flag);
+}
+assert(!request("startRideMarketingCampaign", freeRideCampaign).success,
+    "entry-charged parks with locked ride prices cannot offer free rides");
+campaignFlags.add("freeParkEntry");
+assert(!request("startMarketingCampaign", parkCampaign).success, "free-entry parks with locked admission cannot discount entry");
+campaignFlags.delete("freeParkEntry");
+attraction.status = "closed";
+assert(!request("startRideMarketingCampaign", rideAd).success, "ride ads require an open attraction");
+attraction.status = "open";
+assert(!request("startRideMarketingCampaign", {...rideAd, rideId: 1}).success, "ride ads cannot target a shop");
+foodStall.status = "closed";
+assert(!request("startFoodMarketingCampaign", foodCampaign).success, "a closed seller cannot supply a voucher item");
+foodStall.status = "open";
+assert(!request("startFoodMarketingCampaign", {...foodCampaign, item: "ice_cream"}).success,
+    "food vouchers require a seller of that item, not just any open food stall");
+assert(!request("startMarketingCampaign", {...parkCampaign, weeks: 1}).success &&
+    !request("startRideMarketingCampaign", {...rideAd, weeks: 13}).success &&
+    !request("startFoodMarketingCampaign", {...foodCampaign, weeks: 13}).success,
+    "campaigns outside the UI's 2-12 week range are rejected");
+assert(marketingCalls.length === 0, "rejected campaigns never submit a paid action");
+
+// Half-price entry and food vouchers cost the same, so inspect the native action arguments.
+assert(request("startMarketingCampaign", parkCampaign).success &&
+    request("startFoodMarketingCampaign", foodCampaign).success &&
+    request("startRideMarketingCampaign", rideAd).success,
+    "entry discounts, vouchers for secondary items and ads for ride zero are allowed");
+campaignFlags.add("unlockAllPrices");
+assert(request("startRideMarketingCampaign", freeRideCampaign).success, "unlocked ride pricing permits free rides");
+assert(marketingCalls.length === 4 &&
+    marketingCalls[0].type === 2 && marketingCalls[0].duration === 2 &&
+    marketingCalls[1].type === 3 && marketingCalls[1].item === 16 && marketingCalls[1].duration === 2 &&
+    marketingCalls[2].type === 5 && marketingCalls[2].item === 0 && marketingCalls[2].duration === 12 &&
+    marketingCalls[3].type === 1 && marketingCalls[3].item === 0,
+    "eligible campaigns preserve the native campaign enum, target and duration");
 
 if (failures > 0) {
     console.log(failures + " assertion(s) failed");
