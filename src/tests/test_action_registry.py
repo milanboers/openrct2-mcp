@@ -26,18 +26,34 @@ def test_generated_actions_are_current():
     subprocess.run([sys.executable, str(ROOT / 'scripts/generate_actions.py'), '--check'], check=True)
 
 
-def test_inventory_renders_multiline_descriptions_as_wrapping_list_items():
+def test_inventory_groups_tools_and_wraps_multiline_descriptions():
     descriptions = {
         'set_wait': 'Set the waiting time.\n\nThe game may adjust both bounds.',
         'choose_mode': 'Choose A | B\nwith\tspaces. More details.',
+        'build': 'Build a ride.',
     }
+    categories = {'Ride construction': ['build'], 'Ride operation': ['set_wait', 'choose_mode']}
 
-    inventory = generator.inventory_source(descriptions)
+    inventory = generator.inventory_source(descriptions, categories)
 
     assert inventory == (
+        '\n### Ride construction\n\n'
+        '- `build` — Build a ride.\n\n'
+        '### Ride operation\n\n'
         '- `choose_mode` — Choose A | B with spaces.\n'
-        '- `set_wait` — Set the waiting time.\n'
+        '- `set_wait` — Set the waiting time.\n\n'
     )
+
+
+@pytest.mark.parametrize(('categories', 'error'), [
+    ({'One': ['build'], 'Two': ['build']}, 'Tool listed more than once: build'),
+    ({'One': ['unknown']}, 'Unknown tool in One: unknown'),
+    ({}, 'Tools missing a category: build'),
+    ({'One': []}, 'Empty tool category: One'),
+])
+def test_inventory_rejects_invalid_categories(categories, error):
+    with pytest.raises(ValueError, match=error):
+        generator.inventory_source({'build': 'Build a ride.'}, categories)
 
 
 @pytest.mark.parametrize('invalid', ['duplicate', 'unknown_field', 'bad_mapping', 'missing_readback'])

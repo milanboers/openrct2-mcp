@@ -271,12 +271,25 @@ def plugin_source(registry: Registry) -> str:
     return START + '    var rideEntryFlags = ' + flags + ';\n    var rideBuildTypes = ' + json.dumps(build_table, sort_keys=True) + ';\n' + '    var registeredActions = ' + json.dumps(table, indent=4).replace('\n', '\n    ') + ';\n' + END
 
 
-def inventory_source(descriptions: dict[str, str]) -> str:
-    rows = []
-    for name, description in sorted(descriptions.items()):
-        summary = ' '.join(description.split()).partition('. ')[0].rstrip('.') + '.'
-        rows.append(f'- `{name}` — {summary}\n')
-    return ''.join(rows)
+def inventory_source(descriptions: dict[str, str], categories: dict[str, list[str]]) -> str:
+    seen = set()
+    sections = []
+    for heading, names in categories.items():
+        if not names:
+            raise ValueError(f'Empty tool category: {heading}')
+        rows = [f'### {heading}\n\n']
+        for name in sorted(names):
+            if name not in descriptions:
+                raise ValueError(f'Unknown tool in {heading}: {name}')
+            if name in seen:
+                raise ValueError(f'Tool listed more than once: {name}')
+            seen.add(name)
+            summary = ' '.join(descriptions[name].split()).partition('. ')[0].rstrip('.') + '.'
+            rows.append(f'- `{name}` — {summary}\n')
+        sections.append(''.join(rows))
+    if missing := descriptions.keys() - seen:
+        raise ValueError(f'Tools missing a category: {", ".join(sorted(missing))}')
+    return '\n' + '\n'.join(sections) + '\n'
 
 
 def generate(check: bool = False) -> bool:
@@ -292,9 +305,10 @@ def generate(check: bool = False) -> bool:
     if descriptions.keys() & {op.name for op in registry.operations}:
         raise ValueError('Custom and generated tool names must not overlap')
     descriptions.update({op.name: op.description for op in registry.operations})
-    table = inventory_source(descriptions)
+    categories = json.loads((ROOT / 'docs/tool-categories.json').read_text())
+    inventory = inventory_source(descriptions, categories)
     outputs = {
-        readme: prefix + '<!-- BEGIN GENERATED TOOL INVENTORY -->\n' + table + '<!-- END GENERATED TOOL INVENTORY -->' + suffix,
+        readme: prefix + '<!-- BEGIN GENERATED TOOL INVENTORY -->\n' + inventory + '<!-- END GENERATED TOOL INVENTORY -->' + suffix,
         PACKAGE / '_action_client.py': client_source(registry),
         PACKAGE / '_action_tools.py': tools_source(registry),
         plugin: before + plugin_source(registry) + after,

@@ -23,7 +23,7 @@ def archives(tmp_path):
         'src/openrct2_mcp/construction_tools.py', 'src/openrct2_mcp/coaster_tools.py', 'src/openrct2_mcp/coaster_state.py',
         'scripts/generate_actions.py', 'scripts/audit_game_api.py', 'src/openrct2_mcp/actions.json',
         'docs/api-coverage.md', 'docs/game-api-surface.json', 'docs/game-api-policy.json', 'docs/custom-tools.json',
-        'src/openrct2_mcp/_action_client.py', 'src/openrct2_mcp/_action_tools.py',
+        'docs/tool-categories.json', 'src/openrct2_mcp/_action_client.py', 'src/openrct2_mcp/_action_tools.py',
     ]
     sdist, wheel = tmp_path / 'package.tar.gz', tmp_path / 'package.whl'
     with tarfile.open(sdist, 'w:gz') as archive:

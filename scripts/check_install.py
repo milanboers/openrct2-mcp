@@ -45,7 +45,7 @@ def check_archives(sdist: Path, wheel: Path) -> None:
         'src/openrct2_mcp/construction_tools.py', 'src/openrct2_mcp/coaster_tools.py', 'src/openrct2_mcp/coaster_state.py',
         'scripts/generate_actions.py', 'scripts/audit_game_api.py', 'src/openrct2_mcp/actions.json',
         'docs/api-coverage.md', 'docs/game-api-surface.json', 'docs/game-api-policy.json', 'docs/custom-tools.json',
-        'src/openrct2_mcp/_action_client.py', 'src/openrct2_mcp/_action_tools.py',
+        'docs/tool-categories.json', 'src/openrct2_mcp/_action_client.py', 'src/openrct2_mcp/_action_tools.py',
     }
     if missing := required - files:
         raise RuntimeError(f'Source distribution is missing: {sorted(missing)}')

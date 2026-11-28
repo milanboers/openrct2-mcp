@@ -344,7 +344,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def set_research_funding(priorities: Annotated[int, Field(strict=True, ge=0, le=127)], funding: Literal['none', 'minimum', 'normal', 'maximum']) -> dict[str, Any]:
-        'Set research category bitmask (transport=1,gentle=2,coaster=4,thrill=8,water=16,shop=32,scenery=64) and spending. Does not directly invent objects or advance research. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Choose research categories and set the funding level. Category bitmask: transport=1, gentle=2, coaster=4, thrill=8, water=16, shop=32, scenery=64. Does not directly invent objects or advance research. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().set_research_funding(priorities, funding)
             return action_result(None, payload, 'readback', identity_key=None)
@@ -542,7 +542,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def place_banner(x_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], z_game: Annotated[int, Field(strict=True, ge=0, le=2040, multiple_of=8)], direction: Annotated[int, Field(strict=True, ge=0, le=3)], object_index: Annotated[int, Field(strict=True, ge=0, le=65534)], primary_colour: Annotated[int, Field(strict=True, ge=0, le=73)]) -> dict[str, Any]:
-        'Place banner. Normal clearance may clear permitted scenery; Z=0 auto-selects surface height for scenery/walls (not banners). Banner placement needs a path. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Place a banner across an existing path. Normal clearance may clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().place_banner(x_game, y_game, z_game, direction, object_index, primary_colour)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -587,7 +587,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def place_path_addition(x_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], z_game: Annotated[int, Field(strict=True, ge=0, le=2040, multiple_of=8)], object_index: Annotated[int, Field(strict=True, ge=0, le=65534)]) -> dict[str, Any]:
-        'Place/replace or remove a path addition (bin, bench, lamp, etc.). This can replace an existing addition; it does not create path tiles. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Place or replace a bin, bench, lamp or other path addition. Does not create path tiles. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().place_path_addition(x_game, y_game, z_game, object_index)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -596,7 +596,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def remove_path_addition(x_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], z_game: Annotated[int, Field(strict=True, ge=0, le=2040, multiple_of=8)]) -> dict[str, Any]:
-        'Place/replace or remove a path addition (bin, bench, lamp, etc.). This can replace an existing addition; it does not create path tiles. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Remove an addition from a path tile without removing the path itself. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().remove_path_addition(x_game, y_game, z_game)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -614,7 +614,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def raise_land(x_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], selection_type: Annotated[int, Field(strict=True, ge=0, le=8)]) -> dict[str, Any]:
-        'Apply native land editing to a selected range; engine checks local authority, ownership, clearance and supports. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Raise land in a selected area, subject to local authority, ownership, clearance and support limits. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().raise_land(x_game, y_game, x1_game, y1_game, x2_game, y2_game, selection_type)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -623,7 +623,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def lower_land(x_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], selection_type: Annotated[int, Field(strict=True, ge=0, le=8)]) -> dict[str, Any]:
-        'Apply native land editing to a selected range; engine checks local authority, ownership, clearance and supports. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Lower land in a selected area, subject to local authority, ownership, clearance and support limits. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().lower_land(x_game, y_game, x1_game, y1_game, x2_game, y2_game, selection_type)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -632,7 +632,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def smooth_land(x_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], selection_type: Annotated[int, Field(strict=True, ge=0, le=8)], lowering: Annotated[bool, Field(strict=True)]) -> dict[str, Any]:
-        'Apply native land editing to a selected range; engine checks local authority, ownership, clearance and supports. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Raise or lower land and smooth the surrounding slopes, subject to local authority, ownership, clearance and support limits. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().smooth_land(x_game, y_game, x1_game, y1_game, x2_game, y2_game, selection_type, lowering)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -650,7 +650,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def raise_water(x1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)]) -> dict[str, Any]:
-        'Change native water height across a range. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Raise the water level across a selected area. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().raise_water(x1_game, y1_game, x2_game, y2_game)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -659,7 +659,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def lower_water(x1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)]) -> dict[str, Any]:
-        'Change native water height across a range. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Lower the water level across a selected area. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().lower_water(x1_game, y1_game, x2_game, y2_game)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -686,7 +686,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': False, 'openWorldHint': False, 'destructiveHint': True, 'idempotentHint': False})
     def clear_scenery(x1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y1_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], x2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], y2_game: Annotated[int, Field(strict=True, ge=0, le=32031, multiple_of=32)], items_mask: Annotated[int, Field(strict=True, ge=0, le=31)]) -> dict[str, Any]:
-        'Clear selected items: small scenery=1,large=2,paths=4,walls=8,path additions=16. Destructive bulk primitive; can remove paths and access routes. No stale guard or per-element result. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
+        'Clear selected scenery, walls, paths or path additions from an area. Selection flags: small scenery=1, large scenery=2, paths=4, walls=8, path additions=16. Destructive bulk primitive; can remove paths and access routes. No stale guard or per-element result. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.'
         try:
             payload = get_api().clear_scenery(x1_game, y1_game, x2_game, y2_game, items_mask)
             return action_result(None, payload, 'payload', identity_key=None)
@@ -965,7 +965,7 @@ def register_action_tools(mcp: FastMCP, get_api: Callable[[], OpenRCT2API]) -> d
 
     @mcp.tool(annotations={'readOnlyHint': True, 'openWorldHint': False, 'destructiveHint': False, 'idempotentHint': True})
     def get_map_tile(x_tile: Annotated[int, Field(strict=True, ge=0, le=1000)], y_tile: Annotated[int, Field(strict=True, ge=0, le=1000)]) -> dict[str, Any]:
-        'Read one tile and up to 256 type-gated native element records, with elements_total. X/Y are tile indices; base_z_game/clearance_z_game are game units, base_height/clearance_height use units of 8. Inapplicable fields are null; raw IDs/sentinels are not normalized or reserved. Does not establish clearance, selection guards, connections or placement support. Read-only.'
+        'Inspect the surface and other map elements on one tile. Returns up to 256 element records and the total count. X/Y are tile indices; base_z_game/clearance_z_game are game units, base_height/clearance_height use units of 8. Inapplicable fields are null; raw IDs/sentinels are not normalized or reserved. Does not establish clearance, selection guards, connections or placement support. Read-only.'
         try:
             payload = get_api().get_map_tile(x_tile, y_tile)
             return {'success': True, **payload}

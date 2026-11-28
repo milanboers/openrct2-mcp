@@ -34,6 +34,7 @@ cache-keys = [
     { file = "docs/game-api-surface.json" },
     { file = "docs/game-api-policy.json" },
     { file = "docs/custom-tools.json" },
+    { file = "docs/tool-categories.json" },
     { file = "src/openrct2_mcp/actions.json" },
 ]
 

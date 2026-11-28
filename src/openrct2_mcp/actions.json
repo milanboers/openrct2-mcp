@@ -1491,7 +1491,7 @@
         }
       ],
       "constants": {},
-      "description": "Set research category bitmask (transport=1,gentle=2,coaster=4,thrill=8,water=16,shop=32,scenery=64) and spending. Does not directly invent objects or advance research. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Choose research categories and set the funding level. Category bitmask: transport=1, gentle=2, coaster=4, thrill=8, water=16, shop=32, scenery=64. Does not directly invent objects or advance research. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to set research funding",
       "response": "readback",
       "target": "research",
@@ -2677,7 +2677,7 @@
         }
       ],
       "constants": {},
-      "description": "Place banner. Normal clearance may clear permitted scenery; Z=0 auto-selects surface height for scenery/walls (not banners). Banner placement needs a path. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Place a banner across an existing path. Normal clearance may clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to place banner",
       "response": "payload",
       "result_fields": [
@@ -2913,7 +2913,7 @@
         }
       ],
       "constants": {},
-      "description": "Place/replace or remove a path addition (bin, bench, lamp, etc.). This can replace an existing addition; it does not create path tiles. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Place or replace a bin, bench, lamp or other path addition. Does not create path tiles. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to place path addition",
       "response": "payload",
       "result_fields": [
@@ -2959,7 +2959,7 @@
         }
       ],
       "constants": {},
-      "description": "Place/replace or remove a path addition (bin, bench, lamp, etc.). This can replace an existing addition; it does not create path tiles. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Remove an addition from a path tile without removing the path itself. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to remove path addition",
       "response": "payload",
       "result_fields": [
@@ -3105,7 +3105,7 @@
         }
       ],
       "constants": {},
-      "description": "Apply native land editing to a selected range; engine checks local authority, ownership, clearance and supports. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Raise land in a selected area, subject to local authority, ownership, clearance and support limits. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to raise land",
       "response": "payload",
       "result_fields": [
@@ -3186,7 +3186,7 @@
         }
       ],
       "constants": {},
-      "description": "Apply native land editing to a selected range; engine checks local authority, ownership, clearance and supports. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Lower land in a selected area, subject to local authority, ownership, clearance and support limits. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to lower land",
       "response": "payload",
       "result_fields": [
@@ -3274,7 +3274,7 @@
         }
       ],
       "constants": {},
-      "description": "Apply native land editing to a selected range; engine checks local authority, ownership, clearance and supports. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Raise or lower land and smooth the surrounding slopes, subject to local authority, ownership, clearance and support limits. May clear permitted scenery. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to smooth land",
       "response": "payload",
       "result_fields": [
@@ -3382,7 +3382,7 @@
         }
       ],
       "constants": {},
-      "description": "Change native water height across a range. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Raise the water level across a selected area. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to raise water",
       "response": "payload",
       "result_fields": [
@@ -3437,7 +3437,7 @@
         }
       ],
       "constants": {},
-      "description": "Change native water height across a range. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Lower the water level across a selected area. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to lower water",
       "response": "payload",
       "result_fields": [
@@ -3632,7 +3632,7 @@
         }
       ],
       "constants": {},
-      "description": "Clear selected items: small scenery=1,large=2,paths=4,walls=8,path additions=16. Destructive bulk primitive; can remove paths and access routes. No stale guard or per-element result. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
+      "description": "Clear selected scenery, walls, paths or path additions from an area. Selection flags: small scenery=1, large scenery=2, paths=4, walls=8, path additions=16. Destructive bulk primitive; can remove paths and access routes. No stale guard or per-element result. Coordinates with _game suffix are raw engine units (32 per tile, Z=8 per track-height unit), not tile coordinates. Native range actions may clamp, skip or change only part of the selected area; no per-tile accounting or atomicity is promised. Uses the normal engine action and its checks. Acknowledgement is not state readback or proof of operation. No retries, rollback or stale-selection guard.",
       "error_prefix": "Failed to clear scenery",
       "response": "payload",
       "result_fields": [
@@ -6521,7 +6521,7 @@
         }
       ],
       "response": "observation",
-      "description": "Read one tile and up to 256 type-gated native element records, with elements_total. X/Y are tile indices; base_z_game/clearance_z_game are game units, base_height/clearance_height use units of 8. Inapplicable fields are null; raw IDs/sentinels are not normalized or reserved. Does not establish clearance, selection guards, connections or placement support. Read-only.",
+      "description": "Inspect the surface and other map elements on one tile. Returns up to 256 element records and the total count. X/Y are tile indices; base_z_game/clearance_z_game are game units, base_height/clearance_height use units of 8. Inapplicable fields are null; raw IDs/sentinels are not normalized or reserved. Does not establish clearance, selection guards, connections or placement support. Read-only.",
       "error_prefix": "Failed to read map tile",
       "readback": {
         "fields": [

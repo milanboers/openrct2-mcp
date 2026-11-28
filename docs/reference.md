@@ -555,9 +555,11 @@ Restart the game and reload the MCP client after installing a changed plugin.
 
 The [full API audit](api-coverage.md) classifies all 81 native aliases and 255 SDK
 interfaces, links input DTOs to action decisions, and records exact exclusions.
-The README inventory is generated from the registry plus reviewed custom tool
-summaries; it has one wrapping list item per discoverable tool. Do not manually
-add generated bindings or inventory entries. `docs/game-api-surface.json` pins source hashes,
+The README inventory is generated from registry descriptions and
+[custom tool summaries](custom-tools.json). Add each new tool to exactly one
+category in [tool-categories.json](tool-categories.json), then regenerate.
+Do not edit generated bindings or inventory entries by hand.
+`docs/game-api-surface.json` pins source hashes,
 member signatures and native visitor parameters. `docs/game-api-policy.json`
 contains the reviewed scope and reasons. Refreshing upstream source is explicit;
 normal builds need no network or OpenRCT2 installation.
